@@ -16,6 +16,10 @@ import feedparser
 import requests
 from aiogram import Bot, Dispatcher, types
 from aiogram.types import InputMediaPhoto
+from dotenv import load_dotenv
+
+# Загружаем переменные из .env файла
+load_dotenv()
 
 # Настройка логирования
 logging.basicConfig(
@@ -39,6 +43,11 @@ dp = Dispatcher()
 
 def init_database():
     """Инициализация базы данных"""
+    # Создаем директорию для БД, если путь содержит папку
+    db_dir = os.path.dirname(DB_PATH)
+    if db_dir:
+        os.makedirs(db_dir, exist_ok=True)
+    
     conn = sqlite3.connect(DB_PATH)
     cursor = conn.cursor()
     cursor.execute("""
@@ -113,14 +122,14 @@ def extract_image_from_entry(entry) -> Optional[str]:
     # Проверка enclosure (часто содержит изображение)
     if hasattr(entry, 'enclosures') and entry.enclosures:
         for enclosure in entry.enclosures:
-            if enclosure.type.startswith('image/'):
+            if getattr(enclosure, 'type', '').startswith('image/'):
                 image_url = enclosure.href
                 break
     
     # Проверка media:content
     if not image_url and hasattr(entry, 'media_content'):
         for media in entry.media_content:
-            if media.type.startswith('image/'):
+            if getattr(media, 'type', '').startswith('image/'):
                 image_url = media.url
                 break
     
@@ -174,8 +183,9 @@ async def post_to_channel(news_item: Dict):
         # Если есть изображение, публикуем с фото
         if news_item.get('image'):
             try:
-                media = InputMediaPhoto(media=news_item['image'], caption=post_text)
-                await bot.send_photo(CHANNEL_ID, photo=news_item['image'], caption=post_text)
+                # Проверяем длину подписи (макс 1024 символа в Telegram)
+                caption = post_text[:1024] if len(post_text) > 1024 else post_text
+                await bot.send_photo(CHANNEL_ID, photo=news_item['image'], caption=caption)
             except Exception as e:
                 logger.warning(f"Не удалось отправить фото: {e}, отправляем только текст")
                 await bot.send_message(CHANNEL_ID, text=post_text)
