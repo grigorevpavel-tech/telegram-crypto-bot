@@ -203,6 +203,9 @@ async def post_to_channel(news_item: Dict):
 
 async def news_worker():
     """Основной worker для публикации новостей"""
+    # Ждём первый интервал перед первым запуском
+    await asyncio.sleep(1200)
+    
     while True:
         try:
             logger.info("Поиск новых новостей...")
