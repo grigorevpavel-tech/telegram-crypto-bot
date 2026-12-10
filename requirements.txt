@@ -1,0 +1,7 @@
+# Telegram Bot for Crypto News
+# Requirements for deployment
+
+aiogram==3.13.1
+requests==2.31.0
+feedparser==6.0.10
+aiofiles==23.2.1
