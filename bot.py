@@ -1,6 +1,6 @@
 """
 Telegram Crypto News Bot
-Публикует одну самую значимую крипто-новость каждые 60 минут
+Публикует одну самую значимую крипто-новость каждые 20 минут
 """
 
 import asyncio
@@ -212,7 +212,7 @@ async def news_worker():
             
             if not news_list:
                 logger.info("Новые новости не найдены")
-                await asyncio.sleep(3600)  # Ждем час
+                await asyncio.sleep(1200)  # Ждем 20 минут
                 continue
             
             # Выбираем лучшую новость
@@ -224,8 +224,8 @@ async def news_worker():
             else:
                 logger.info("Не удалось выбрать новость для публикации")
             
-            # Ждем следующий цикл (60 минут)
-            await asyncio.sleep(3600)
+            # Ждем следующий цикл (20 минут)
+            await asyncio.sleep(1200)
             
         except Exception as e:
             logger.error(f"Ошибка в news_worker: {e}")
